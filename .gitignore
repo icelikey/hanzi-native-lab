@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.*
+
+# Data, Checkpoints & Large Artifacts
+data/
+checkpoints/
+outputs/
+wandb/
+runs/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.sqlite
+*.db
+*.parquet
+*.lmdb
+*.ttf
+*.otf
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
