@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理·象·数 — 原生术数动力学持续服务台</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --card: #FCFBF7;
+      --ink: #1F1D1A;
+      --muted: #6E685F;
+      --border: #E5DFD3;
+      --vermilion: #B23A2E;
+      --jade: #346661;
+      --gold: #9A7432;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Noto Serif SC", "Microsoft YaHei", serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(252, 251, 247, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .solar-badge {
+      font-size: 12px;
+      color: var(--jade);
+      border: 1px solid rgba(52, 102, 97, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(52, 102, 97, 0.06);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      color: var(--ink);
+      background: var(--card);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    main {
+      max-width: 1080px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(31, 29, 26, 0.03);
+    }
+    h2, h3 { margin: 0 0 12px; font-weight: 600; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.06em;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--jade);
+    }
+    .luoshu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .palace {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      background: #fff;
+      font-size: 12px;
+      min-height: 86px;
+    }
+    .palace.focus { border-color: var(--vermilion); background: #FFF9F8; }
+    .palace-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .palace-main { font-size: 13px; font-weight: 600; }
+    .el-bars { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 16px; }
+    .el-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .el-track { flex: 1; height: 8px; background: #ECE7DC; border-radius: 4px; overflow: hidden; }
+    .el-fill { height: 100%; background: var(--jade); border-radius: 4px; }
+    pre.report {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 14px;
+      background: #FAF8F3;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 12px 0 0;
+    }
+    .ticket-item, .pulse-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .pulse-item.active-signal {
+      border-left: 4px solid var(--vermilion);
+    }
+    .pulse-item.quiet-signal {
+      border-left: 4px solid #D5CEC0;
+      opacity: 0.85;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #EFECE4;
+      color: var(--ink);
+      margin-right: 6px;
+    }
+    .tag.warn { background: #FBE9E7; color: var(--vermilion); }
+    .tag.ok { background: #E6F2F0; color: var(--jade); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="seal">象</span>
+        <span>理·象·数 持续服务台</span>
+        <span class="solar-badge" id="solarBadge">加载节气中…</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('consult', this)">局势推演</button>
+        <button class="tab-btn" onclick="switchTab('tickets', this)">应期复盘 (Ticket)</button>
+        <button class="tab-btn" onclick="switchTab('pulse', this)">随响 · 7日脉动</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tab 1: Consult -->
+    <section id="tab-consult" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>起局定锚</h3>
+          <label>推演体系</label>
+          <select id="mode">
+            <option value="qimen">奇门遁甲（拆补转盘 · 局势博弈）</option>
+            <option value="bazi">八字四柱（五行动力学 · 周期格局）</option>
+          </select>
+          <label>时间坐标（本地 ISO）</label>
+          <input id="timeIso" type="text" value="2026-12-01T12:30:00" />
+          <label>经度（真太阳时校正）</label>
+          <input id="lon" type="number" step="0.1" value="120.0" />
+          <label>你的真实处境或抉择问题</label>
+          <textarea id="question" placeholder="例如：今年是否适合与合伙人一起拓展新产品线？">今年是否适合与合伙人一起拓展新产品线？</textarea>
+          <button class="btn" onclick="runConsult()">起局推演并立契追踪</button>
+          <p class="hint">排盘与五行动力学 100% 由确定性引擎计算，自动生成跨周期复盘 Ticket。</p>
+        </div>
+
+        <div class="card">
+          <h3>数理动力学与「理」推演</h3>
+          <div id="consultResult" class="hint">在左侧输入现实处境，点击「起局推演」即可查看洛书九宫、五行能量分布与三档策略推演。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Tickets -->
+    <section id="tab-tickets" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">跨周期应期复盘工单</h3>
+          <button class="tab-btn active" onclick="loadTickets()">刷新列表</button>
+        </div>
+        <div id="ticketList" class="hint">加载中…</div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Suixiang-style Pulse -->
+    <section id="tab-pulse" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>创建长期服务档案</h3>
+          <label>称呼</label>
+          <input id="profNick" type="text" value="行者" />
+          <label>出生时间（ISO）</label>
+          <input id="profBirth" type="text" value="1992-08-15T14:30:00" />
+          <label>出生地经度</label>
+          <input id="profLon" type="number" step="0.1" value="116.4" />
+          <label>绝对勿扰时段</label>
+          <input id="profQuiet" type="text" value="22:30-08:00" />
+          <button class="btn btn-secondary" onclick="createProfileAndPulse()">保存档案并生成 7 日水下脉动</button>
+          <p class="hint">兼容《随响》App 哲学：平时保持安静，仅在触发流日相变窗口时浮现轻提示。</p>
+        </div>
+        <div class="card">
+          <h3>未来 7 日水下相位脉动</h3>
+          <div id="pulseList" class="hint">创建或选择用户档案后，展示未来 7 天的节气、干支与相变信号。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LUOSHU_ORDER = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+
+    async function initHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        document.getElementById('solarBadge').textContent = `当前节气 · ${data.solar_term} (${data.solar_longitude_deg}°)`;
+      } catch (e) {
+        document.getElementById('solarBadge').textContent = '离线模式';
+      }
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (name === 'tickets') loadTickets();
+    }
+
+    function renderElementBars(dist) {
+      return '<div class="el-bars">' + Object.entries(dist).map(([el, val]) => {
+        const pct = Math.round(val * 100);
+        return `<div class="el-row"><span style="width:24px;">${el}</span><div class="el-track"><div class="el-fill" style="width:${pct}%"></div></div><span style="width:36px;text-align:right;">${pct}%</span></div>`;
+      }).join('') + '</div>';
+    }
+
+    function renderLuoshu(chart) {
+      const zf = chart.ju.zhifu_palace;
+      const zs = chart.ju.zhishi_palace;
+      return '<div class="luoshu">' + LUOSHU_ORDER.map(pid => {
+        const p = chart.palaces[String(pid)];
+        const isFocus = pid === zf || pid === zs;
+        return `<div class="palace ${isFocus ? 'focus' : ''}">
+          <div class="palace-head"><span>${p.name}</span><span>${p.deity}</span></div>
+          <div class="palace-main">${p.star} · ${p.door}</div>
+          <div style="margin-top:4px;color:#6E685F;">天 ${p.tianpan_stem} / 地 ${p.dipan_stem} ${p.is_kongwang ? '· 空' : ''} ${p.is_yima ? '· 马' : ''}</div>
+        </div>`;
+      }).join('') + '</div>';
+    }
+
+    async function runConsult() {
+      const box = document.getElementById('consultResult');
+      box.innerHTML = '正在通过确定性数引擎排盘并推演…';
+      const payload = {
+        mode: document.getElementById('mode').value,
+        time_iso: document.getElementById('timeIso').value,
+        lon: parseFloat(document.getElementById('lon').value || '120'),
+        question: document.getElementById('question').value
+      };
+      const res = await fetch('/api/v1/consult', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="tag warn">拦截</div> ${data.error}`;
+        return;
+      }
+      let html = `<div><span class="tag ok">${data.ticket_id}</span><span class="tag">${data.check_window}</span></div>`;
+      if (data.chart.system.startsWith('qimen')) {
+        html += `<div class="hint" style="margin-top:8px;">${data.chart.ju.label} · 值符 ${data.chart.ju.zhifu} · 值使 ${data.chart.ju.zhishi}</div>`;
+        html += renderLuoshu(data.chart);
+      }
+      html += renderElementBars(data.dynamics.element_distribution);
+      html += `<pre class="report">${data.report}</pre>`;
+      box.innerHTML = html;
+    }
+
+    async function loadTickets() {
+      const box = document.getElementById('ticketList');
+      const res = await fetch('/api/v1/tickets');
+      const data = await res.json();
+      if (!data.tickets || !data.tickets.length) {
+        box.innerHTML = '<div class="hint">暂无工单，请先在「局势推演」中起局立契。</div>';
+        return;
+      }
+      box.innerHTML = data.tickets.map(t => `
+        <div class="ticket-item">
+          <div>
+            <span class="tag ${t.status === 'VERIFIED' ? 'ok' : ''}">${t.ticket_id} · ${t.status}</span>
+            <span class="tag">${t.check_window || ''}</span>
+          </div>
+          <div style="font-weight:600;margin:6px 0;">${t.question}</div>
+          ${t.status === 'VERIFIED'
+            ? `<div class="hint">已验准评分：${t.feedback_score} | 复盘：${t.feedback_note}</div>`
+            : `<div style="display:flex;gap:8px;margin-top:8px;">
+                <input id="note-${t.ticket_id}" placeholder="输入现实发生结果进行复盘验准…" />
+                <button class="btn" style="margin:0;width:110px;" onclick="submitFeedback('${t.ticket_id}')">提交验准</button>
+              </div>`
+          }
+        </div>
+      `).join('');
+    }
+
+    async function submitFeedback(tid) {
+      const note = document.getElementById('note-' + tid).value || '已按策略推进并验证';
+      await fetch(`/api/v1/tickets/${tid}/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ score: 0.9, note, skill_name: 'web_verified_case' })
+      });
+      loadTickets();
+    }
+
+    async function createProfileAndPulse() {
+      const box = document.getElementById('pulseList');
+      box.innerHTML = '正在生成 7 日水下相位脉动…';
+      const pRes = await fetch('/api/v1/profiles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: document.getElementById('profNick').value,
+          birth_iso: document.getElementById('profBirth').value,
+          lon: parseFloat(document.getElementById('profLon').value || '116.4'),
+          quiet_hours: document.getElementById('profQuiet').value
+        })
+      });
+      const pData = await pRes.json();
+      const pid = pData.profile.profile_id;
+      const pulseRes = await fetch(`/api/v1/profiles/${pid}/pulse?days=7`);
+      const pulse = await pulseRes.json();
+      box.innerHTML = `<div class="hint" style="margin-bottom:10px;">档案 ${pid} · 勿扰边界 ${pulse.quiet_hours}</div>` +
+        pulse.pulses.map(item => `
+          <div class="pulse-item ${item.should_surface ? 'active-signal' : 'quiet-signal'}">
+            <div>
+              <span class="tag ${item.should_surface ? 'warn' : ''}">${item.date} · ${item.day_ganzhi}日</span>
+              <span class="tag">${item.solar_term}</span>
+              <span class="tag">${item.should_surface ? '建议浮现轻提醒' : '静默不打扰'}</span>
+            </div>
+            <div style="margin-top:6px;font-size:13px;">${item.signals.join('；')}</div>
+            <div class="hint">日干象意：${item.xiang_hint}</div>
+          </div>
+        `).join('');
+    }
+
+    initHealth();
+  </script>
+</body>
+</html>
